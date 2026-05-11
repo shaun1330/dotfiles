@@ -1,38 +1,67 @@
 
--- Bootstrap lazy.nvim
-local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
-if not (vim.uv or vim.loop).fs_stat(lazypath) then
-  local lazyrepo = "https://github.com/folke/lazy.nvim.git"
-  local out = vim.fn.system({ "git", "clone", "--filter=blob:none", "--branch=stable", lazyrepo, lazypath })
-  if vim.v.shell_error ~= 0 then
-    vim.api.nvim_echo({
-      { "Failed to clone lazy.nvim:\n", "ErrorMsg" },
-      { out, "WarningMsg" },
-      { "\nPress any key to exit..." },
-    }, true, {})
-    vim.fn.getchar()
-    os.exit(1)
+
+vim.cmd("set expandtab")
+vim.cmd("set tabstop=2")
+vim.cmd("set softtabstop=2")
+vim.cmd("set shiftwidth=2")
+vim.cmd("set clipboard+=unnamedplus")
+
+vim.g.mapleader = " "
+vim.g.maplocalleader = "\\"
+vim.opt.relativenumber = true
+vim.opt.number = true
+
+vim.diagnostic.config({
+  virtual_text = false,
+  signs = true,
+  underline = true,
+})
+
+vim.opt.textwidth = 120
+vim.opt.colorcolumn = "120"
+
+vim.keymap.set("n", "<c-k>", ":wincmd k<CR>")
+vim.keymap.set("n", "<c-j>", ":wincmd j<CR>")
+vim.keymap.set("n", "<c-f>", ":wincmd h<CR>")
+vim.keymap.set("n", "<c-l>", ":wincmd l<CR>")
+
+vim.keymap.set("n", "<C-d>", "<C-d>zzzv")
+vim.keymap.set("n", "<C-u>", "<C-u>zzzv")
+vim.keymap.set("n", "n", "nzzzv")
+vim.keymap.set("n", "N", "Nzzzv")
+vim.keymap.set("n", "(", "(zzzv")
+vim.keymap.set("n", ")", ")zzzv")
+vim.keymap.set("n", "N", "Nzzzv")
+vim.keymap.set("n", "<Esc>", ":nohlsearch<CR>")
+vim.keymap.set("n", "<leader>h", ":bprevious<CR>")
+vim.keymap.set("n", "<leader>l", ":bnext<CR>")
+vim.keymap.set("n", "<C-x>", ":bdelete<CR>")
+
+vim.keymap.set("x", "<leader>p", [["_dP]], {noremap = true, silent = true})
+
+local diagnostis_active = false
+
+function _G.toggle_virtual_text()
+  diagnostis_active = not diagnostis_active
+  vim.diagnostic.config({
+    virtual_text = diagnostis_active,
+    signs = true,
+    underline = true,
+  })
+  if diagnostis_active then
+    print("Virtual text enabled")
+  else
+    print("Virtual text disabled")
   end
 end
 
-vim.fn.sign_define('DapBreakpoint', {text='🛑', texthl='Error', linehl='', numhl=''})
-vim.fn.sign_define('DapStopped', {text='➡️', texthl='Success', linehl='DapStoppedLine', numhl='DapStoppedLine'})
-vim.fn.sign_define('DapBreakpointRejected', {text='⚠️', texthl='WarningMsg', linehl='', numhl=''})
+vim.keymap.set("n", "<leader>vt", ":lua toggle_virtual_text()<CR>", { desc = "Toggle virtual text" })
 
-vim.api.nvim_set_hl(0, 'DapStoppedLine', { bg = '#3c3836', underline = true })
-vim.fn.sign_define('DapStopped', {
-  text='▶️',
-  texthl='DapStopped',
-  linehl='DapStoppedLine',
-  numhl='DapStoppedLine'
+vim.api.nvim_create_autocmd("TextYankPost", {
+  group = vim.api.nvim_create_augroup("HighlightOnYank", {}),
+  callback = function()
+    vim.highlight.on_yank({ higroup = "IncSearch", timeout = 200 })
+  end,
 })
-
-
-vim.opt.rtp:prepend(lazypath)
--- Setup lazy.nvim
-require("vim-options")
-require("lazy").setup("plugins")
-
-
 
 
